@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-meisai
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.meisaistatementingestion.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-meisai")
+  (:iri-base "https://itonami.cloud/ns/meisai-statement-ingestion#")
+
+  (class :meisai-statement-ingestion/StatementRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:meisai-statement-ingestion/DomainGovernedArtifact])
+    (:primary-key :meisai-statement-ingestion/entityId)
+    (:required [:meisai-statement-ingestion/entityId :meisai-statement-ingestion/statementDate :meisai-statement-ingestion/amountYen :meisai-statement-ingestion/merchantName :meisai-statement-ingestion/categoryCode :meisai-statement-ingestion/ingestedAt])
+    (:invariant "ingest.guard RAISES on credential-shaped keys (password/secret/otp/cvv/pin/token) and PAN-shaped values (13–19-digit runs) anywhere in the s")
+    (:meaning "Structural invariant enforcing that no credential-shaped keys or PAN-shaped values exist in any ingested statement data."))
+
+  (class :meisai-statement-ingestion/StatementBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:meisai-statement-ingestion/DomainGovernedArtifact])
+    (:primary-key :meisai-statement-ingestion/entityId)
+    (:required [:meisai-statement-ingestion/entityId :meisai-statement-ingestion/sourcePortal :meisai-statement-ingestion/batchTimestamp :meisai-statement-ingestion/rowCount :meisai-statement-ingestion/guardPassed])
+    (:invariant "Once a DatomLogEntry is sealed, no mutation or deletion is permitted; the log is append-only by structural design.")
+    (:meaning "Content-addressed, immutable append-only log guarantee for all :meisai.stmt/* and :meisai.row/* datoms."))
+
+  (class :meisai-statement-ingestion/SourcePortal
+    (:extends [:kotoba/Resource])
+    (:implements [:meisai-statement-ingestion/DomainGovernedArtifact])
+    (:primary-key :meisai-statement-ingestion/entityId)
+    (:required [:meisai-statement-ingestion/entityId :meisai-statement-ingestion/portalUrl :meisai-statement-ingestion/isActive :meisai-statement-ingestion/lastSeenAt :meisai-statement-ingestion/lexiconVersion])
+    (:invariant "StatementBatch records must not encode portal-specific parsing logic; all portal-specific shapes are resolved at the SourcePortal lexicon bo")
+    (:meaning "Ensures the intake shape is source-agnostic — any card portal the fetch leg learns to read lands through the same ingest pipeline."))
+
+  (class :meisai-statement-ingestion/DatomLogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:meisai-statement-ingestion/DomainGovernedArtifact])
+    (:primary-key :meisai-statement-ingestion/entityId)
+    (:required [:meisai-statement-ingestion/entityId :meisai-statement-ingestion/datomType :meisai-statement-ingestion/payloadHash :meisai-statement-ingestion/appendedAt :meisai-statement-ingestion/isImmutable])
+    (:invariant "No StatementRecord or DatomLogEntry may reference a remote inference endpoint; all agent inference is local-machine-bound.")
+    (:meaning "Enforces that all inference runs on local Ollama (gemma 4 QAT) per Murakumo-conformant ADR-2605215000, with no cloud inference dependency."))
+
+  (class :meisai-statement-ingestion/GuardViolation
+    (:extends [:kotoba/Resource])
+    (:implements [:meisai-statement-ingestion/DomainGovernedArtifact])
+    (:primary-key :meisai-statement-ingestion/entityId)
+    (:required [:meisai-statement-ingestion/entityId :meisai-statement-ingestion/violationType :meisai-statement-ingestion/detectedKey :meisai-statement-ingestion/batchEntityId :meisai-statement-ingestion/occurredAt])
+    (:invariant "RecurringHandoff and StatementBatch must not encode any remote execution context; the agent posture is always ToS-permitted automation of th")
+    (:meaning "Structural guarantee that the computer-use agent run executes on the member's own machine with read-only posture (karakuri T2)."))
+
+  (class :meisai-statement-ingestion/RecurringHandoff
+    (:extends [:kotoba/Resource])
+    (:implements [:meisai-statement-ingestion/DomainGovernedArtifact])
+    (:primary-key :meisai-statement-ingestion/entityId)
+    (:required [:meisai-statement-ingestion/entityId :meisai-statement-ingestion/scheduleCron :meisai-statement-ingestion/lastExecutedAt :meisai-statement-ingestion/nextScheduledAt :meisai-statement-ingestion/isEnabled])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A scheduled recurring ingestion handoff event that triggers automatic statement fetching and ingest."))
+
+  (relation :meisai-statement-ingestion/batchContainsRecords
+    (:from :meisai-statement-ingestion/StatementBatch)
+    (:to :meisai-statement-ingestion/StatementRecord)
+    (:foreign-key :meisai-statement-ingestion/entityId))
+
+  (relation :meisai-statement-ingestion/batchFromPortal
+    (:from :meisai-statement-ingestion/StatementBatch)
+    (:to :meisai-statement-ingestion/SourcePortal)
+    (:foreign-key :meisai-statement-ingestion/entityId))
+
+  (relation :meisai-statement-ingestion/recordAppendedToLog
+    (:from :meisai-statement-ingestion/StatementRecord)
+    (:to :meisai-statement-ingestion/DatomLogEntry)
+    (:foreign-key :meisai-statement-ingestion/entityId))
+
+  (relation :meisai-statement-ingestion/batchTriggeredViolation
+    (:from :meisai-statement-ingestion/StatementBatch)
+    (:to :meisai-statement-ingestion/GuardViolation)
+    (:foreign-key :meisai-statement-ingestion/entityId))
+
+  (relation :meisai-statement-ingestion/handoffTargetsPortal
+    (:from :meisai-statement-ingestion/RecurringHandoff)
+    (:to :meisai-statement-ingestion/SourcePortal)
+    (:foreign-key :meisai-statement-ingestion/entityId))
+
+  (action :meisai-statement-ingestion/ingest-statement-batch
+    (:target :meisai-statement-ingestion/StatementBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingest a locally-produced EDN statement file into the kotoba Datom log, applying ingest.guard structural checks."))
+
+  (action :meisai-statement-ingestion/register-source-portal
+    (:target :meisai-statement-ingestion/SourcePortal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new card-statement source portal and its associated wire lexicon for automated ingestion."))
+
+  (action :meisai-statement-ingestion/seal-datom-log-entry
+    (:target :meisai-statement-ingestion/DatomLogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a Datom log entry as immutable, enforcing the append-only guarantee."))
+
+  (action :meisai-statement-ingestion/flag-guard-violation
+    (:target :meisai-statement-ingestion/GuardViolation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a structural invariant violation detected during ingest.guard processing."))
+
+  (action :meisai-statement-ingestion/schedule-recurring-handoff
+    (:target :meisai-statement-ingestion/RecurringHandoff)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a recurring ingestion handoff schedule for a source portal."))
+
+)
