@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace scheduleRecurringHandoff {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,17 +53,29 @@ export namespace scheduleRecurringHandoff {
       nullable: true;
       type: 'boolean';
     };
-    lastExecutedAt: {
-      displayName: 'LastExecutedAt';
+    lastRunAt: {
+      displayName: 'LastRunAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    nextScheduledAt: {
-      displayName: 'NextScheduledAt';
+    nextRunAt: {
+      displayName: 'NextRunAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     scheduleCron: {
       displayName: 'ScheduleCron';
@@ -80,9 +98,11 @@ export namespace scheduleRecurringHandoff {
   };
 
   /**
-   * Create or update a recurring ingestion handoff schedule for a source portal.
+   * Schedule a recurring automated statement fetch and ingestion task.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,9 +115,13 @@ export namespace scheduleRecurringHandoff {
 
     readonly isEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastExecutedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly lastRunAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly nextScheduledAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly nextRunAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly scheduleCron: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +133,7 @@ export namespace scheduleRecurringHandoff {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create or update a recurring ingestion handoff schedule for a source portal.
+     * Schedule a recurring automated statement fetch and ingestion task.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: scheduleRecurringHandoff.Params,
@@ -124,20 +148,23 @@ export namespace scheduleRecurringHandoff {
 }
 
 /**
- * Create or update a recurring ingestion handoff schedule for a source portal.
+ * Schedule a recurring automated statement fetch and ingestion task.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isEnabled]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastExecutedAt
- * @param {ActionParam.PrimitiveType<"timestamp">} nextScheduledAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastRunAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} nextRunAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} scheduleCron
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,8 +172,8 @@ export namespace scheduleRecurringHandoff {
 export interface scheduleRecurringHandoff extends ActionDefinition<scheduleRecurringHandoff.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'scheduleRecurringHandoff';
-    description: 'Create or update a recurring ingestion handoff schedule for a source portal.';
-    displayName: '定期引き継ぎスケジュール';
+    description: 'Schedule a recurring automated statement fetch and ingestion task.';
+    displayName: 'Schedule Recurring Handoff';
     modifiedEntities: {
       RecurringHandoff: {
         created: true;

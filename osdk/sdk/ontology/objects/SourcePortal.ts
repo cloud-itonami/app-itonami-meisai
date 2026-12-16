@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { StatementBatch } from './StatementBatch.js';
 import type { RecurringHandoff } from './RecurringHandoff.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +20,35 @@ import type {
 
 export namespace SourcePortal {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'lastSeenAt'
-    | 'lexiconVersion'
+    | 'issuerName'
+    | 'ontologyVerificationState'
     | 'portalUrl'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly handoffs: $SingleLinkAccessor<RecurringHandoff>;
-    readonly portal: $SingleLinkAccessor<StatementBatch>;
+    readonly batches: StatementBatch.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly recurringHandoff: $SingleLinkAccessor<RecurringHandoff>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +88,33 @@ export namespace SourcePortal {
     /**
      *   property status: active
      *
-     *   display name: 'LastSeenAt'
+     *   display name: 'IssuerName'
      */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    readonly issuerName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LexiconVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lexiconVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PortalUrl'
      */
     readonly portalUrl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,8 +157,8 @@ export interface SourcePortal extends $ObjectTypeDefinition {
     strictProps: SourcePortal.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SourcePortal';
-    description: 'A registered card-statement source portal that the system knows how to read via computer-use automation.';
-    displayName: '情報源ポータル';
+    description: 'A registered card-statement source portal (e.g. sumitclub.jp) that the fetch leg can read from.';
+    displayName: 'Source Portal';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,19 +166,27 @@ export interface SourcePortal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      handoffs: $ObjectMetadata.Link<RecurringHandoff, false>;
-      portal: $ObjectMetadata.Link<StatementBatch, false>;
+      batches: $ObjectMetadata.Link<StatementBatch, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      recurringHandoff: $ObjectMetadata.Link<RecurringHandoff, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +226,33 @@ export interface SourcePortal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSeenAt'
+       *   display name: 'IssuerName'
        */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      issuerName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LexiconVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      lexiconVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PortalUrl'
        */
       portalUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace sealDatomLogEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    appendedAt: {
-      displayName: 'AppendedAt';
+    attributeKeyword: {
+      displayName: 'AttributeKeyword';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -23,8 +29,8 @@ export namespace sealDatomLogEntry {
       nullable: false;
       type: 'timestamp';
     };
-    datomType: {
-      displayName: 'DatomType';
+    datomDigest: {
+      displayName: 'DatomDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,17 +59,29 @@ export namespace sealDatomLogEntry {
       nullable: false;
       type: 'string';
     };
-    isImmutable: {
-      displayName: 'IsImmutable';
+    isSealed: {
+      displayName: 'IsSealed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    payloadHash: {
-      displayName: 'PayloadHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sealedAt: {
+      displayName: 'SealedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,17 +95,25 @@ export namespace sealDatomLogEntry {
       nullable: false;
       type: 'string';
     };
+    valueType: {
+      displayName: 'ValueType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Mark a Datom log entry as immutable, enforcing the append-only guarantee.
+   * Seal a datom log entry making it immutable and content-addressed.
    */
   export interface Params {
-    readonly appendedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly attributeKeyword: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly datomType: ActionParam.PrimitiveType<'string'>;
+    readonly datomDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,19 +123,25 @@ export namespace sealDatomLogEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isImmutable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isSealed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly payloadHash: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sealedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly valueType: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a Datom log entry as immutable, enforcing the append-only guarantee.
+     * Seal a datom log entry making it immutable and content-addressed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: sealDatomLogEntry.Params,
@@ -124,29 +156,33 @@ export namespace sealDatomLogEntry {
 }
 
 /**
- * Mark a Datom log entry as immutable, enforcing the append-only guarantee.
+ * Seal a datom log entry making it immutable and content-addressed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} appendedAt
+ * @param {ActionParam.PrimitiveType<"string">} attributeKeyword
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} datomType
+ * @param {ActionParam.PrimitiveType<"string">} datomDigest
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isImmutable]
- * @param {ActionParam.PrimitiveType<"string">} payloadHash
+ * @param {ActionParam.PrimitiveType<"boolean">} [isSealed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [sealedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} valueType
  */
 export interface sealDatomLogEntry extends ActionDefinition<sealDatomLogEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'sealDatomLogEntry';
-    description: 'Mark a Datom log entry as immutable, enforcing the append-only guarantee.';
-    displayName: 'ダトムログエントリ封印';
+    description: 'Seal a datom log entry making it immutable and content-addressed.';
+    displayName: 'Seal Datom Log Entry';
     modifiedEntities: {
       DatomLogEntry: {
         created: true;

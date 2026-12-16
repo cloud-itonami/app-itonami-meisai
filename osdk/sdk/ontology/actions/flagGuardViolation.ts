@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace flagGuardViolation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    batchEntityId: {
-      displayName: 'BatchEntityId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,11 +23,11 @@ export namespace flagGuardViolation {
       nullable: false;
       type: 'timestamp';
     };
-    detectedKey: {
-      displayName: 'DetectedKey';
+    detectedAt: {
+      displayName: 'DetectedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,11 +53,29 @@ export namespace flagGuardViolation {
       nullable: false;
       type: 'string';
     };
-    occurredAt: {
-      displayName: 'OccurredAt';
+    isResolved: {
+      displayName: 'IsResolved';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    severity: {
+      displayName: 'Severity';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,14 +98,14 @@ export namespace flagGuardViolation {
   };
 
   /**
-   * Record a structural invariant violation detected during ingest.guard processing.
+   * Record a structural invariant violation detected during ingestion.
    */
   export interface Params {
-    readonly batchEntityId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly detectedKey: ActionParam.PrimitiveType<'string'>;
+    readonly detectedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,7 +115,13 @@ export namespace flagGuardViolation {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly occurredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly severity: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace flagGuardViolation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a structural invariant violation detected during ingest.guard processing.
+     * Record a structural invariant violation detected during ingestion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagGuardViolation.Params,
@@ -124,20 +148,23 @@ export namespace flagGuardViolation {
 }
 
 /**
- * Record a structural invariant violation detected during ingest.guard processing.
+ * Record a structural invariant violation detected during ingestion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} batchEntityId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} detectedKey
+ * @param {ActionParam.PrimitiveType<"timestamp">} detectedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [occurredAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} severity
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} violationType
@@ -145,8 +172,8 @@ export namespace flagGuardViolation {
 export interface flagGuardViolation extends ActionDefinition<flagGuardViolation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagGuardViolation';
-    description: 'Record a structural invariant violation detected during ingest.guard processing.';
-    displayName: 'ガード違反記録';
+    description: 'Record a structural invariant violation detected during ingestion.';
+    displayName: 'Flag Guard Violation';
     modifiedEntities: {
       GuardViolation: {
         created: true;

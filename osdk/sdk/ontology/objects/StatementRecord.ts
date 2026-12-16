@@ -18,43 +18,51 @@ import type {
 
 export namespace StatementRecord {
   export type PropertyKeys =
-    | 'amountYen'
-    | 'categoryCode'
+    | 'amount'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ingestedAt'
-    | 'merchantName'
-    | 'statementDate'
+    | 'merchantDescriptor'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'transactionDate'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly batch: $SingleLinkAccessor<StatementBatch>;
-    readonly logEntries: DatomLogEntry.ObjectSet;
+    readonly datomEntries: DatomLogEntry.ObjectSet;
+    readonly statementBatch: $SingleLinkAccessor<StatementBatch>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AmountYen'
+     *   display name: 'Amount'
      */
-    readonly amountYen: $PropType['double'] | undefined;
+    readonly amount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CategoryCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly categoryCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrencyCode'
+     */
+    readonly currencyCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +90,27 @@ export namespace StatementRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IngestedAt'
+     *   display name: 'MerchantDescriptor'
      */
-    readonly ingestedAt: $PropType['timestamp'] | undefined;
+    readonly merchantDescriptor: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MerchantName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly merchantName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StatementDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly statementDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransactionDate'
+     */
+    readonly transactionDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +153,8 @@ export interface StatementRecord extends $ObjectTypeDefinition {
     strictProps: StatementRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StatementRecord';
-    description: "A single ingested card-statement row (EAVT datom) representing one transaction line from a member's card statement file.";
-    displayName: '利用明細レコード';
+    description: 'An individual card-statement line item within a batch, representing a single transaction or fee.';
+    displayName: 'Statement Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +162,14 @@ export interface StatementRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      batch: $ObjectMetadata.Link<StatementBatch, false>;
-      logEntries: $ObjectMetadata.Link<DatomLogEntry, true>;
+      datomEntries: $ObjectMetadata.Link<DatomLogEntry, true>;
+      statementBatch: $ObjectMetadata.Link<StatementBatch, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +178,27 @@ export interface StatementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AmountYen'
+       *   display name: 'Amount'
        */
-      amountYen: $PropertyDef<'double', 'nullable', 'single'>;
+      amount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CategoryCode'
+       *   display name: 'CanonicalTargetId'
        */
-      categoryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrencyCode'
+       */
+      currencyCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +226,27 @@ export interface StatementRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IngestedAt'
+       *   display name: 'MerchantDescriptor'
        */
-      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      merchantDescriptor: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MerchantName'
+       *   display name: 'OntologyVerificationState'
        */
-      merchantName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StatementDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      statementDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransactionDate'
+       */
+      transactionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

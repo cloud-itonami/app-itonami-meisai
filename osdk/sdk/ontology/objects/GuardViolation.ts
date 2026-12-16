@@ -17,29 +17,32 @@ import type {
 
 export namespace GuardViolation {
   export type PropertyKeys =
-    | 'batchEntityId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'detectedKey'
+    | 'detectedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'occurredAt'
+    | 'isResolved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'severity'
     | 'updatedAt'
     | 'validationDigest'
     | 'violationType';
 
   export interface Links {
-    readonly triggeringBatch: $SingleLinkAccessor<StatementBatch>;
+    readonly statementBatch: $SingleLinkAccessor<StatementBatch>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchEntityId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly batchEntityId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +52,9 @@ export namespace GuardViolation {
     /**
      *   property status: active
      *
-     *   display name: 'DetectedKey'
+     *   display name: 'DetectedAt'
      */
-    readonly detectedKey: $PropType['string'] | undefined;
+    readonly detectedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +82,27 @@ export namespace GuardViolation {
     /**
      *   property status: active
      *
-     *   display name: 'OccurredAt'
+     *   display name: 'IsResolved'
      */
-    readonly occurredAt: $PropType['timestamp'] | undefined;
+    readonly isResolved: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Severity'
+     */
+    readonly severity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +151,8 @@ export interface GuardViolation extends $ObjectTypeDefinition {
     strictProps: GuardViolation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GuardViolation';
-    description: 'A recorded violation event when ingest.guard detected credential-shaped keys or PAN-shaped values and raised.';
-    displayName: 'ガード違反';
+    description: 'A recorded violation of structural invariants during ingestion (e.g. credential-shaped keys detected).';
+    displayName: 'Guard Violation';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +160,13 @@ export interface GuardViolation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      triggeringBatch: $ObjectMetadata.Link<StatementBatch, false>;
+      statementBatch: $ObjectMetadata.Link<StatementBatch, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,9 @@ export interface GuardViolation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BatchEntityId'
+       *   display name: 'CanonicalTargetId'
        */
-      batchEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +187,9 @@ export interface GuardViolation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DetectedKey'
+       *   display name: 'DetectedAt'
        */
-      detectedKey: $PropertyDef<'string', 'nullable', 'single'>;
+      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +217,27 @@ export interface GuardViolation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OccurredAt'
+       *   display name: 'IsResolved'
        */
-      occurredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Severity'
+       */
+      severity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestStatementBatch {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    batchTimestamp: {
-      displayName: 'BatchTimestamp';
+    batchDigest: {
+      displayName: 'BatchDigest';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,22 +53,28 @@ export namespace ingestStatementBatch {
       nullable: false;
       type: 'string';
     };
-    guardPassed: {
-      displayName: 'GuardPassed';
+    ingestedAt: {
+      displayName: 'IngestedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    rowCount: {
-      displayName: 'RowCount';
+    recordCount: {
+      displayName: 'RecordCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    sourcePortal: {
-      displayName: 'SourcePortal';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,13 +89,21 @@ export namespace ingestStatementBatch {
       nullable: false;
       type: 'string';
     };
+    validationPassed: {
+      displayName: 'ValidationPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Ingest a locally-produced EDN statement file into the kotoba Datom log, applying ingest.guard structural checks.
+   * Ingest a batch of statement records from a source portal into the Datom log.
    */
   export interface Params {
-    readonly batchTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly batchDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,21 +115,25 @@ export namespace ingestStatementBatch {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly guardPassed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ingestedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly rowCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourcePortal: ActionParam.PrimitiveType<'string'>;
+    readonly recordCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly validationPassed?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingest a locally-produced EDN statement file into the kotoba Datom log, applying ingest.guard structural checks.
+     * Ingest a batch of statement records from a source portal into the Datom log.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestStatementBatch.Params,
@@ -124,29 +148,32 @@ export namespace ingestStatementBatch {
 }
 
 /**
- * Ingest a locally-produced EDN statement file into the kotoba Datom log, applying ingest.guard structural checks.
+ * Ingest a batch of statement records from a source portal into the Datom log.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} batchTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} batchDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [guardPassed]
- * @param {ActionParam.PrimitiveType<"integer">} rowCount
- * @param {ActionParam.PrimitiveType<"string">} sourcePortal
+ * @param {ActionParam.PrimitiveType<"timestamp">} ingestedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} recordCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} [validationPassed]
  */
 export interface ingestStatementBatch extends ActionDefinition<ingestStatementBatch.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestStatementBatch';
-    description: 'Ingest a locally-produced EDN statement file into the kotoba Datom log, applying ingest.guard structural checks.';
-    displayName: '明細バッチ取り込み';
+    description: 'Ingest a batch of statement records from a source portal into the Datom log.';
+    displayName: 'Ingest Statement Batch';
     modifiedEntities: {
       StatementBatch: {
         created: true;

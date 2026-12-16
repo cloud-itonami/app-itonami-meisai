@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-meisai
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.meisaistatementingestion.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-meisai")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6912)
+    (:md/sha256 "1fb3a329b0c0b9d187a803450b9d238b66ef5cbf4e3eea2b1e587917433738d6"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MATURITY.md")
+    (:md/role :doc)
+    (:md/bytes 961)
+    (:md/sha256 "f44f7085bdb95071c3098dfe508540326d2ee44c85d09e767a908edff2887b58"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 10062)
+    (:md/sha256 "a160d5db1ab490f3db9aaf2d56755e51fe3b6641bb5744675b23dc0d6622e3c1"))
+
+)

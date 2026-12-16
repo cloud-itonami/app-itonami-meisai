@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerSourcePortal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,14 +53,14 @@ export namespace registerSourcePortal {
       nullable: false;
       type: 'boolean';
     };
-    lastSeenAt: {
-      displayName: 'LastSeenAt';
+    issuerName: {
+      displayName: 'IssuerName';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
-    lexiconVersion: {
-      displayName: 'LexiconVersion';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -63,6 +69,18 @@ export namespace registerSourcePortal {
       displayName: 'PortalUrl';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +98,11 @@ export namespace registerSourcePortal {
   };
 
   /**
-   * Register a new card-statement source portal and its associated wire lexicon for automated ingestion.
+   * Register a new card-statement source portal for ingestion.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -95,11 +115,15 @@ export namespace registerSourcePortal {
 
     readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastSeenAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly issuerName: ActionParam.PrimitiveType<'string'>;
 
-    readonly lexiconVersion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly portalUrl: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace registerSourcePortal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new card-statement source portal and its associated wire lexicon for automated ingestion.
+     * Register a new card-statement source portal for ingestion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerSourcePortal.Params,
@@ -124,29 +148,32 @@ export namespace registerSourcePortal {
 }
 
 /**
- * Register a new card-statement source portal and its associated wire lexicon for automated ingestion.
+ * Register a new card-statement source portal for ingestion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} lastSeenAt
- * @param {ActionParam.PrimitiveType<"string">} [lexiconVersion]
+ * @param {ActionParam.PrimitiveType<"string">} issuerName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} portalUrl
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerSourcePortal extends ActionDefinition<registerSourcePortal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerSourcePortal';
-    description: 'Register a new card-statement source portal and its associated wire lexicon for automated ingestion.';
-    displayName: '情報源ポータル登録';
+    description: 'Register a new card-statement source portal for ingestion.';
+    displayName: 'Register Source Portal';
     modifiedEntities: {
       SourcePortal: {
         created: true;
