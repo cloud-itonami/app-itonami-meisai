@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StatementRecord } from './StatementRecord.js';
 import type { SourcePortal } from './SourcePortal.js';
+import type { StatementRecord } from './StatementRecord.js';
 import type { GuardViolation } from './GuardViolation.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,21 +19,24 @@ import type {
 
 export namespace StatementBatch {
   export type PropertyKeys =
-    | 'batchTimestamp'
+    | 'batchDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'guardPassed'
-    | 'rowCount'
-    | 'sourcePortal'
+    | 'ingestedAt'
+    | 'ontologyVerificationState'
+    | 'recordCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'validationPassed';
 
   export interface Links {
-    readonly batches: SourcePortal.ObjectSet;
     readonly records: StatementRecord.ObjectSet;
+    readonly sourcePortal: $SingleLinkAccessor<SourcePortal>;
     readonly violations: GuardViolation.ObjectSet;
   }
 
@@ -41,9 +44,15 @@ export namespace StatementBatch {
     /**
      *   property status: active
      *
-     *   display name: 'BatchTimestamp'
+     *   display name: 'BatchDigest'
      */
-    readonly batchTimestamp: $PropType['timestamp'] | undefined;
+    readonly batchDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,21 +86,27 @@ export namespace StatementBatch {
     /**
      *   property status: active
      *
-     *   display name: 'GuardPassed'
+     *   display name: 'IngestedAt'
      */
-    readonly guardPassed: $PropType['boolean'] | undefined;
+    readonly ingestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RowCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly rowCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourcePortal'
+     *   display name: 'RecordCount'
      */
-    readonly sourcePortal: $PropType['string'] | undefined;
+    readonly recordCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +119,12 @@ export namespace StatementBatch {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationPassed'
+     */
+    readonly validationPassed: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -134,8 +155,8 @@ export interface StatementBatch extends $ObjectTypeDefinition {
     strictProps: StatementBatch.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StatementBatch';
-    description: 'A single ingestion batch — one EDN file produced by a computer-use agent run, containing multiple StatementRecord rows.';
-    displayName: '明細バッチ';
+    description: 'A batch of card-statement records ingested from a source portal into the Datom log.';
+    displayName: 'Statement Batch';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -143,14 +164,14 @@ export interface StatementBatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      batches: $ObjectMetadata.Link<SourcePortal, true>;
       records: $ObjectMetadata.Link<StatementRecord, true>;
+      sourcePortal: $ObjectMetadata.Link<SourcePortal, false>;
       violations: $ObjectMetadata.Link<GuardViolation, true>;
     };
     pluralDisplayName: '';
@@ -160,9 +181,15 @@ export interface StatementBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BatchTimestamp'
+       *   display name: 'BatchDigest'
        */
-      batchTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      batchDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,21 +223,27 @@ export interface StatementBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GuardPassed'
+       *   display name: 'IngestedAt'
        */
-      guardPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ingestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RowCount'
+       *   display name: 'OntologyVerificationState'
        */
-      rowCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourcePortal'
+       *   display name: 'RecordCount'
        */
-      sourcePortal: $PropertyDef<'string', 'nullable', 'single'>;
+      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,6 +256,12 @@ export interface StatementBatch extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationPassed'
+       */
+      validationPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.StatementBatch';
     status: 'ACTIVE';

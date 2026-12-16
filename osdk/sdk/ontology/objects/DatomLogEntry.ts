@@ -17,29 +17,39 @@ import type {
 
 export namespace DatomLogEntry {
   export type PropertyKeys =
-    | 'appendedAt'
+    | 'attributeKeyword'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'datomType'
+    | 'datomDigest'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isImmutable'
-    | 'payloadHash'
+    | 'isSealed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sealedAt'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'valueType';
 
   export interface Links {
-    readonly record: $SingleLinkAccessor<StatementRecord>;
+    readonly statementRecord: $SingleLinkAccessor<StatementRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AppendedAt'
+     *   display name: 'AttributeKeyword'
      */
-    readonly appendedAt: $PropType['timestamp'] | undefined;
+    readonly attributeKeyword: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,9 +59,9 @@ export namespace DatomLogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'DatomType'
+     *   display name: 'DatomDigest'
      */
-    readonly datomType: $PropType['string'] | undefined;
+    readonly datomDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +89,27 @@ export namespace DatomLogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsImmutable'
+     *   display name: 'IsSealed'
      */
-    readonly isImmutable: $PropType['boolean'] | undefined;
+    readonly isSealed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealedAt'
+     */
+    readonly sealedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +122,12 @@ export namespace DatomLogEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValueType'
+     */
+    readonly valueType: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,8 +158,8 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
     strictProps: DatomLogEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DatomLogEntry';
-    description: 'An append-only entry in the local kotoba Datom log, content-addressed and immutable.';
-    displayName: 'ダトムログエントリ';
+    description: 'An append-only EAVT datom entry in the local kotoba Datom log, content-addressed.';
+    displayName: 'Datom Log Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +167,13 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      record: $ObjectMetadata.Link<StatementRecord, false>;
+      statementRecord: $ObjectMetadata.Link<StatementRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +182,15 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AppendedAt'
+       *   display name: 'AttributeKeyword'
        */
-      appendedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      attributeKeyword: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,9 +200,9 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DatomType'
+       *   display name: 'DatomDigest'
        */
-      datomType: $PropertyDef<'string', 'nullable', 'single'>;
+      datomDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +230,27 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsImmutable'
+       *   display name: 'IsSealed'
        */
-      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isSealed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealedAt'
+       */
+      sealedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +263,12 @@ export interface DatomLogEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValueType'
+       */
+      valueType: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DatomLogEntry';
     status: 'ACTIVE';

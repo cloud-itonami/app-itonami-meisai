@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,74 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-meisai under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objStatementRecord = defineObject({
-  apiName: "StatementRecord",
-  displayName: "利用明細レコード",
-  pluralDisplayName: "利用明細レコードs",
-  description: "A single ingested card-statement row (EAVT datom) representing one transaction line from a member's card statement file.",
+export const objSourcePortal = defineObject({
+  apiName: "SourcePortal",
+  displayName: "Source Portal",
+  pluralDisplayName: "Source Portals",
+  description: "A registered card-statement source portal (e.g. sumitclub.jp) that the fetch leg can read from.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    statementDate: ts(),
-    amountYen: dbl(),
-    merchantName: str(),
-    categoryCode: str(),
-    ingestedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    portalUrl: str(),
+    issuerName: str(),
+    isActive: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -106,45 +152,51 @@ export const objStatementRecord = defineObject({
 
 export const objStatementBatch = defineObject({
   apiName: "StatementBatch",
-  displayName: "明細バッチ",
-  pluralDisplayName: "明細バッチs",
-  description: "A single ingestion batch — one EDN file produced by a computer-use agent run, containing multiple StatementRecord rows.",
+  displayName: "Statement Batch",
+  pluralDisplayName: "Statement Batchs",
+  description: "A batch of card-statement records ingested from a source portal into the Datom log.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourcePortal: str(),
-    batchTimestamp: ts(),
-    rowCount: int(),
-    guardPassed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    batchDigest: str(),
+    recordCount: int(),
+    ingestedAt: ts(),
+    validationPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSourcePortal = defineObject({
-  apiName: "SourcePortal",
-  displayName: "情報源ポータル",
-  pluralDisplayName: "情報源ポータルs",
-  description: "A registered card-statement source portal that the system knows how to read via computer-use automation.",
+export const objStatementRecord = defineObject({
+  apiName: "StatementRecord",
+  displayName: "Statement Record",
+  pluralDisplayName: "Statement Records",
+  description: "An individual card-statement line item within a batch, representing a single transaction or fee.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    portalUrl: str(),
-    isActive: bool(),
-    lastSeenAt: ts(),
-    lexiconVersion: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    transactionDate: ts(),
+    amount: dbl(),
+    currencyCode: str(),
+    merchantDescriptor: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -152,22 +204,26 @@ export const objSourcePortal = defineObject({
 
 export const objDatomLogEntry = defineObject({
   apiName: "DatomLogEntry",
-  displayName: "ダトムログエントリ",
-  pluralDisplayName: "ダトムログエントリs",
-  description: "An append-only entry in the local kotoba Datom log, content-addressed and immutable.",
+  displayName: "Datom Log Entry",
+  pluralDisplayName: "Datom Log Entrys",
+  description: "An append-only EAVT datom entry in the local kotoba Datom log, content-addressed.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    datomType: str(),
-    payloadHash: str(),
-    appendedAt: ts(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    datomDigest: str(),
+    attributeKeyword: str(),
+    valueType: str(),
+    sealedAt: ts(),
+    isSealed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -175,22 +231,25 @@ export const objDatomLogEntry = defineObject({
 
 export const objGuardViolation = defineObject({
   apiName: "GuardViolation",
-  displayName: "ガード違反",
-  pluralDisplayName: "ガード違反s",
-  description: "A recorded violation event when ingest.guard detected credential-shaped keys or PAN-shaped values and raised.",
+  displayName: "Guard Violation",
+  pluralDisplayName: "Guard Violations",
+  description: "A recorded violation of structural invariants during ingestion (e.g. credential-shaped keys detected).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     violationType: str(),
-    detectedKey: str(),
-    batchEntityId: str(),
-    occurredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    severity: str(),
+    detectedAt: ts(),
+    isResolved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -198,29 +257,55 @@ export const objGuardViolation = defineObject({
 
 export const objRecurringHandoff = defineObject({
   apiName: "RecurringHandoff",
-  displayName: "定期引き継ぎ",
-  pluralDisplayName: "定期引き継ぎs",
-  description: "A scheduled recurring ingestion handoff event that triggers automatic statement fetching and ingest.",
+  displayName: "Recurring Handoff",
+  pluralDisplayName: "Recurring Handoffs",
+  description: "A scheduled recurring task for automated statement fetching and ingestion handoffs.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     scheduleCron: str(),
-    lastExecutedAt: ts(),
-    nextScheduledAt: ts(),
+    lastRunAt: ts(),
+    nextRunAt: ts(),
     isEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkBatchContainsRecords = defineLink({
-  apiName: "batchContainsRecords",
+export const linkSourcePortalProvidesBatch = defineLink({
+  apiName: "sourcePortalProvidesBatch",
+  one: {
+    object: objSourcePortal,
+    metadata: {
+      apiName: "batches",
+      displayName: "batches",
+      pluralDisplayName: "batches",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objStatementBatch,
+    metadata: {
+      apiName: "sourcePortal",
+      displayName: "sourcePortal",
+      pluralDisplayName: "sourcePortal",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkStatementBatchContainsRecord = defineLink({
+  apiName: "statementBatchContainsRecord",
   one: {
     object: objStatementBatch,
     metadata: {
@@ -233,63 +318,40 @@ export const linkBatchContainsRecords = defineLink({
   toMany: {
     object: objStatementRecord,
     metadata: {
-      apiName: "batch",
-      displayName: "batch",
-      pluralDisplayName: "batch",
+      apiName: "statementBatch",
+      displayName: "statementBatch",
+      pluralDisplayName: "statementBatch",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBatchFromPortal = defineLink({
-  apiName: "batchFromPortal",
-  one: {
-    object: objStatementBatch,
-    metadata: {
-      apiName: "batches",
-      displayName: "batches",
-      pluralDisplayName: "batches",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objSourcePortal,
-    metadata: {
-      apiName: "portal",
-      displayName: "portal",
-      pluralDisplayName: "portal",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRecordAppendedToLog = defineLink({
-  apiName: "recordAppendedToLog",
+export const linkStatementRecordBecomesDatom = defineLink({
+  apiName: "statementRecordBecomesDatom",
   one: {
     object: objStatementRecord,
     metadata: {
-      apiName: "logEntries",
-      displayName: "logEntries",
-      pluralDisplayName: "logEntries",
+      apiName: "datomEntries",
+      displayName: "datomEntries",
+      pluralDisplayName: "datomEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDatomLogEntry,
     metadata: {
-      apiName: "record",
-      displayName: "record",
-      pluralDisplayName: "record",
+      apiName: "statementRecord",
+      displayName: "statementRecord",
+      pluralDisplayName: "statementRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBatchTriggeredViolation = defineLink({
-  apiName: "batchTriggeredViolation",
+export const linkStatementBatchTriggeredViolation = defineLink({
+  apiName: "statementBatchTriggeredViolation",
   one: {
     object: objStatementBatch,
     metadata: {
@@ -302,49 +364,95 @@ export const linkBatchTriggeredViolation = defineLink({
   toMany: {
     object: objGuardViolation,
     metadata: {
-      apiName: "triggeringBatch",
-      displayName: "triggeringBatch",
-      pluralDisplayName: "triggeringBatch",
+      apiName: "statementBatch",
+      displayName: "statementBatch",
+      pluralDisplayName: "statementBatch",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkHandoffTargetsPortal = defineLink({
-  apiName: "handoffTargetsPortal",
+export const linkRecurringHandoffTargetsPortal = defineLink({
+  apiName: "recurringHandoffTargetsPortal",
   one: {
     object: objRecurringHandoff,
     metadata: {
-      apiName: "portals",
-      displayName: "portals",
-      pluralDisplayName: "portals",
+      apiName: "targetPortals",
+      displayName: "targetPortals",
+      pluralDisplayName: "targetPortals",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSourcePortal,
     metadata: {
-      apiName: "handoffs",
-      displayName: "handoffs",
-      pluralDisplayName: "handoffs",
+      apiName: "recurringHandoff",
+      displayName: "recurringHandoff",
+      pluralDisplayName: "recurringHandoff",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionIngestStatementBatch = defineCreateObjectAction({
-  objectType: objStatementBatch,
-  apiName: "ingest-statement-batch",
-  displayName: "明細バッチ取り込み",
-  description: "Ingest a locally-produced EDN statement file into the kotoba Datom log, applying ingest.guard structural checks.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "meisaiStatementIngestionToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "meisaiStatementIngestionGovernedRecords",
+      displayName: "meisaiStatementIngestionGovernedRecords",
+      pluralDisplayName: "meisaiStatementIngestionGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourcePortal,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "meisaiStatementIngestionToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "meisaiStatementIngestionDomainItems",
+      displayName: "meisaiStatementIngestionDomainItems",
+      pluralDisplayName: "meisaiStatementIngestionDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourcePortal,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterSourcePortal = defineCreateObjectAction({
+  objectType: objSourcePortal,
+  apiName: "register-source-portal",
+  displayName: "Register Source Portal",
+  description: "Register a new card-statement source portal for ingestion.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourcePortal: reqStr(),
-    batchTimestamp: reqTs(),
-    rowCount: reqInt(),
+    portalUrl: reqStr(),
+    issuerName: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -353,17 +461,17 @@ export const actionIngestStatementBatch = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterSourcePortal = defineCreateObjectAction({
-  objectType: objSourcePortal,
-  apiName: "register-source-portal",
-  displayName: "情報源ポータル登録",
-  description: "Register a new card-statement source portal and its associated wire lexicon for automated ingestion.",
+export const actionIngestStatementBatch = defineCreateObjectAction({
+  objectType: objStatementBatch,
+  apiName: "ingest-statement-batch",
+  displayName: "Ingest Statement Batch",
+  description: "Ingest a batch of statement records from a source portal into the Datom log.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    portalUrl: reqStr(),
-    isActive: reqBool(),
-    lastSeenAt: reqTs(),
+    batchDigest: reqStr(),
+    recordCount: reqInt(),
+    ingestedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,14 +483,14 @@ export const actionRegisterSourcePortal = defineCreateObjectAction({
 export const actionSealDatomLogEntry = defineCreateObjectAction({
   objectType: objDatomLogEntry,
   apiName: "seal-datom-log-entry",
-  displayName: "ダトムログエントリ封印",
-  description: "Mark a Datom log entry as immutable, enforcing the append-only guarantee.",
+  displayName: "Seal Datom Log Entry",
+  description: "Seal a datom log entry making it immutable and content-addressed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    datomType: reqStr(),
-    payloadHash: reqStr(),
-    appendedAt: reqTs(),
+    datomDigest: reqStr(),
+    attributeKeyword: reqStr(),
+    valueType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -394,14 +502,14 @@ export const actionSealDatomLogEntry = defineCreateObjectAction({
 export const actionFlagGuardViolation = defineCreateObjectAction({
   objectType: objGuardViolation,
   apiName: "flag-guard-violation",
-  displayName: "ガード違反記録",
-  description: "Record a structural invariant violation detected during ingest.guard processing.",
+  displayName: "Flag Guard Violation",
+  description: "Record a structural invariant violation detected during ingestion.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     violationType: reqStr(),
-    detectedKey: reqStr(),
-    batchEntityId: reqStr(),
+    severity: reqStr(),
+    detectedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,14 +521,14 @@ export const actionFlagGuardViolation = defineCreateObjectAction({
 export const actionScheduleRecurringHandoff = defineCreateObjectAction({
   objectType: objRecurringHandoff,
   apiName: "schedule-recurring-handoff",
-  displayName: "定期引き継ぎスケジュール",
-  description: "Create or update a recurring ingestion handoff schedule for a source portal.",
+  displayName: "Schedule Recurring Handoff",
+  description: "Schedule a recurring automated statement fetch and ingestion task.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     scheduleCron: reqStr(),
-    lastExecutedAt: reqTs(),
-    nextScheduledAt: reqTs(),
+    lastRunAt: reqTs(),
+    nextRunAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
